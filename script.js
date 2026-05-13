@@ -1,41 +1,40 @@
 
-let keepGoing = true
-let userScore
-let computerScore
+const rockButton = document.getElementById("rock-button")
+const paperButton = document.getElementById("paper-button")
+const scissorsButton = document.getElementById("scissors-button")
+const replayButton = document.getElementById("replay-button")
+const scoreBoard = document.getElementById("score")
+
+let userScore = 0
+let computerScore = 0
+
+const playerPoints = document.getElementById("player-points")
+const computerPoints = document.getElementById("computer-points")
+const log = document.getElementById("log-message")
+
+rockButton.addEventListener("click", () => playRound("rock", getComputerChoice()))
+paperButton.addEventListener("click", () => playRound("paper", getComputerChoice()))
+scissorsButton.addEventListener("click", () => playRound("scissors", getComputerChoice()))
+replayButton.addEventListener("click", () => resetGame())
+
 
 function getComputerChoice(){
     let computerChoice = Math.floor(Math.random()*3)
 
     if(computerChoice === 0){
-        console.log("c: rock")
         return "rock"
     } else if (computerChoice === 1){
-        console.log("c: paper")
         return "paper"
     } else if (computerChoice === 2){
-        console.log("c: scissors")
         return "scissors"
     }
-
-}
-
-function getUserChoice(){
-    let userChoice = prompt(`Choose an option:
-                                    rock
-                                    paper
-                                    scissors
-                                    `).toLowerCase()
-    console.log('u: '+userChoice)
-    return userChoice
 }
 
 function playRound(userChoice, computerChoice){
 
+
     if(userChoice === computerChoice){
-        alert(`It's a tie!
-                    TOTAL SCORE
-            User ${userScore} x ${computerScore} Computer 
-            `)
+        logMessage("It's a tie.")
         return;
     }
     if(
@@ -44,42 +43,59 @@ function playRound(userChoice, computerChoice){
         computerChoice === "scissors" && userChoice === "rock"
     ){
         userScore++
-        alert(`${userChoice} beats ${computerChoice}, you win this round
-                        TOTAL SCORE
-                User ${userScore} x ${computerScore} Computer 
-            `)
-    }else if (userChoice === "rock" && computerChoice === "paper" ||
-        userChoice === "paper" && computerChoice === "scissors" ||
-        userChoice === "scissors" && computerChoice === "rock"
-    ){
+        logMessage("You won this round!")
+    }else {
         computerScore++
-        alert(`${computerChoice} beats ${userChoice}, you lose this round
-                    TOTAL SCORE
-            User ${userScore} x ${computerScore} Computer 
-            `)
+        logMessage("The computer won this round.")
+
     }
+
+    updateScore()
+
+    if (checkEndGame()) return;
+
 
 }
 
-function playGame(){
+function logMessage(message){
+    log.textContent = message
+}
+
+function updateScore(){
+    playerPoints.textContent = `👱:    ${userScore}`
+    computerPoints.textContent = `${computerScore}    :🤖`
+
+}
+
+
+function checkEndGame(){
+    if(userScore === 5 || computerScore === 5){
+        const message = userScore > computerScore ? `End of game. You won` : `End of game. Computer won`
+        logMessage(message)
+        disableButtons(true)
+        replayButton.style.visibility = "visible";
+        return true;
+    }
+    return false;
+}
+
+function resetGame(){
     userScore = 0
     computerScore = 0
-    for(let i = 1; i <= 5; i++){
-        let computerChoice = getComputerChoice()
-        let userChoice = getUserChoice()
-        playRound(userChoice, computerChoice)
-    }
-    if(computerScore > userScore){
-        alert("Game Over! You lose the game")
-    }else if(userScore > computerScore){
-        alert("Congratulations! You won the game!")
-    }else{
-        alert("It's a tie!")
-    }
+    updateScore()
+    disableButtons(false)
+    logMessage("First to win 5 rounds wins. Best of luck.")
+    replayButton.style.visibility = "hidden";
+
 }
 
-while(keepGoing){
-    playGame()
-    keepGoing = confirm("Do you want to play again?")
+function disableButtons(disabled){
+    rockButton.disabled = disabled
+    paperButton.disabled = disabled
+    scissorsButton.disabled = disabled
 }
+
+
+updateScore()
+
 
